@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Logs Stream</title>
+  <style>
+    body {
+      font-family: monospace;
+      background-color: #1e1e1e;
+      color: #00ff00;
+      padding: 20px;
+    }
+    #logs {
+      height: 400px;
+      overflow-y: auto;
+      border: 1px solid #444;
+      padding: 10px;
+      background-color: #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>Live Log Stream</h1>
+  <div id="logs"></div>
+
+  <script>
+
+  const logsContainer = document.getElementById('logs');
+  const evtSource = new EventSource('http://127.0.0.1:8000/logs');
+
+  // Listen for default messages
+  evtSource.onmessage = (event) => {
+    const newElement = document.createElement("div");
+    newElement.textContent = `message: ${event.data}`;
+    logsContainer.appendChild(newElement);
+    logsContainer.scrollTop = logsContainer.scrollHeight; // Auto scroll
+  };
+
+  // Optional: listen for custom 'ping' events if server sends them
+  evtSource.addEventListener("ping", (event) => {
+    const newElement = document.createElement("div");
+    const time = JSON.parse(event.data).time;
+    newElement.textContent = `ping at ${time}`;
+    logsContainer.appendChild(newElement);
+  });
+
+  // Handle connection errors
+  evtSource.onerror = (err) => {
+    const errorLine = document.createElement('div');
+    errorLine.style.color = 'red';
+    errorLine.textContent = '⚠️ Connection lost. Retrying...';
+    logsContainer.appendChild(errorLine);
+    console.error("EventSource failed:", err);
+  };
+  </script>
+</body>
+</html>
